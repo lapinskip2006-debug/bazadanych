@@ -45,11 +45,21 @@ if zatwierdz:
     except ValueError as err:
         st.error(str(err))
 
-statystyki = podsumowanie_stanu(st.session_state["towary"])
+df_po_zmianach = st.session_state["towary"]
+statystyki = podsumowanie_stanu(df_po_zmianach)
+
 col1, col2, col3 = st.columns(3)
 col1.metric("Liczba pozycji", statystyki["liczba_pozycji"])
 col2.metric("Łącznie sztuk", statystyki["lacznie_sztuk"])
 col3.metric("Pozycje z 0 szt.", statystyki["pozycje_zero"])
 
 st.subheader("Aktualny stan magazynu")
-st.dataframe(st.session_state["towary"], use_container_width=True, hide_index=True)
+st.dataframe(df_po_zmianach, use_container_width=True, hide_index=True)
+
+st.subheader("Wykres stanów magazynowych (szt.)")
+if not df_po_zmianach.empty:
+    # Ustawiamy 'nazwa' jako indeks, aby na osi X pojawiły się nazwy towarów
+    df_wykres = df_po_zmianach.set_index("nazwa")[["liczba"]]
+    st.bar_chart(df_wykres, use_container_width=True)
+else:
+    st.info("Brak danych do wyświetlenia na wykresie.")
